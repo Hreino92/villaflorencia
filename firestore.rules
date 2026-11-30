@@ -82,6 +82,8 @@ service cloud.firestore {
         || (isResident() && request.resource.data.houseId == myHouse()
             && request.resource.data.code == code
             && request.resource.data.enteredAt == null
+            // DUI o placa: el vigilante necesita al menos uno para verificar.
+            && (request.resource.data.get('dui', '') != '' || request.resource.data.get('plate', '') != '')
             && mayCreateVisits());
       allow update: if isAdmin()
         || (isGuard() && resource.data.enteredAt == null

@@ -82,6 +82,10 @@ test('códigos de visita: según el permiso de la casa', async () => {
   await assertSucceeds(setDoc(doc(as('tenantA2'), 'visits/EEEEEE'), visit('EEEEEE', 'A-2')));
   // No puede crearla ya marcada como ingresada.
   await assertFails(setDoc(doc(as('ownerA1'), 'visits/FFFFFF'), visit('FFFFFF', 'A-1', { enteredAt: '2026-10-27T09:00:00' })));
+  // DUI o placa: basta uno, pero no ninguno.
+  await assertSucceeds(setDoc(doc(as('ownerA1'), 'visits/GGGGGG'), visit('GGGGGG', 'A-1', { dui: '', plate: 'P123-456' })));
+  await assertFails(setDoc(doc(as('ownerA1'), 'visits/HHHHHH'), visit('HHHHHH', 'A-1', { dui: '', plate: '' })));
+  await assertFails(setDoc(doc(as('ownerA1'), 'visits/JJJJJJ'), visit('JJJJJJ', 'A-1', { dui: '' })));
 });
 
 test('el vigilante solo marca la entrada, una vez', async () => {

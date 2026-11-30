@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clearSyncError, logout, useDB, useSession, useSyncError } from '../lib/store';
 import { fmtDate } from '../lib/dates';
 import { houseLabel } from '../lib/billing';
 import { usingEmulators } from '../lib/firebase';
 import { Veranera } from './ui';
+import { HOME } from './RequireRole';
 
 const NAV = {
   admin: [
@@ -44,13 +45,13 @@ export default function Layout() {
     <div className="min-h-screen md:grid md:grid-cols-[248px_1fr]">
       <aside className="border-b border-slate-200 bg-slate-50 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-3 px-5 py-4 md:py-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <Link to={HOME[session.role]} onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-3 rounded-lg" aria-label={`${db.config.name}: ir al inicio`}>
             <Veranera size={36} className="shrink-0" />
             <div className="min-w-0 leading-tight">
               {kind && <div className="text-[13px] text-slate-500">{kind}</div>}
               <div className="truncate text-[18px] font-semibold tracking-tight text-terracota-700">{name}</div>
             </div>
-          </div>
+          </Link>
           <button className="btn btn-sm btn-secondary md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
             Menú
           </button>

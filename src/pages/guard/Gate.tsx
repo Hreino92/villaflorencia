@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { update, useDB, useSession, useToday } from '../../lib/store';
-import { houseCode, houseIdLabel } from '../../lib/billing';
+import { houseCode, houseIdLabel, visitId } from '../../lib/billing';
 import { fmtDate } from '../../lib/dates';
 import type { Visit } from '../../lib/types';
 
@@ -28,6 +28,7 @@ export default function Gate() {
         (v) =>
           normalize(v.visitorName).includes(term) ||
           v.dui.replace(/\D/g, '').includes(term.replace(/\D/g, '') || '¬') ||
+          (v.plate ?? '').toLowerCase().replace(/[\s-]/g, '').includes(term.replace(/[\s-]/g, '') || '¬') ||
           houseCode({ id: v.houseId }).toLowerCase().startsWith(term.replace(/[\s\-_.]/g, '')), // "C14": visitas de esa casa
       )
     : todays;
@@ -84,14 +85,14 @@ export default function Gate() {
           <h2 className="font-semibold">Visitas de hoy ({fmtDate(today)})</h2>
           <span className="text-sm text-slate-500">{todays.filter((v) => v.enteredAt).length} de {todays.length} ingresaron</span>
         </div>
-        <input className="input mb-3" placeholder="Buscar: nombre, DUI o casa (C14)" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input mb-3" placeholder="Buscar: nombre, DUI, placa o casa (C14)" value={search} onChange={(e) => setSearch(e.target.value)} />
         <ul className="divide-y divide-slate-100">
           {found.map((v) => {
             return (
               <li key={v.code} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>
                   <div className="font-semibold">{v.visitorName}</div>
-                  <div className="text-sm text-slate-500">DUI {v.dui} · {houseIdLabel(v.houseId)}{v.reason && ` · ${v.reason}`}</div>
+                  <div className="text-sm text-slate-500">{visitId(v)} · {houseIdLabel(v.houseId)}{v.reason && ` · ${v.reason}`}</div>
                   <div className="text-xs text-slate-400">Autorizado por {v.createdBy}</div>
                 </div>
                 {v.enteredAt ? (
@@ -136,7 +137,8 @@ function ResultCard({ result, onAdmit }: { result: Result; onAdmit: (v: Visit) =
       <div className="mb-3 text-2xl font-semibold">{title}</div>
       <div className="grid gap-1 text-slate-800 sm:grid-cols-2">
         <div><span className="text-sm text-slate-500">Visitante</span><div className="text-lg font-semibold">{v.visitorName}</div></div>
-        <div><span className="text-sm text-slate-500">DUI (verificar documento)</span><div className="font-mono text-lg font-semibold">{v.dui}</div></div>
+        {v.dui && <div><span className="text-sm text-slate-500">DUI (verificar documento)</span><div className="font-mono text-lg font-semibold">{v.dui}</div></div>}
+        {v.plate && <div><span className="text-sm text-slate-500">Placa del vehículo</span><div className="font-mono text-lg font-semibold">{v.plate}</div></div>}
         <div><span className="text-sm text-slate-500">Casa que visita</span><div className="font-semibold">{where}</div></div>
         <div><span className="text-sm text-slate-500">Autorizado por</span><div>{v.createdBy}</div></div>
         {v.reason && <div className="sm:col-span-2"><span className="text-sm text-slate-500">Motivo</span><div>{v.reason}</div></div>}

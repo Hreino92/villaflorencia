@@ -66,6 +66,11 @@ export function recipients(h: House, who: Who): { relation: Relation; person: Pe
   return out;
 }
 
+/** "DUI 01234567-8 · Placa P123-456": lo que el vigilante debe verificar. */
+export function visitId(v: { dui: string; plate?: string }): string {
+  return [v.dui && `DUI ${v.dui}`, v.plate && `Placa ${v.plate}`].filter(Boolean).join(' · ');
+}
+
 export function canCreateVisits(h: House, relation: Relation): boolean {
   if (!h.tenant) return relation === 'owner';
   return h.visitorCodeBy === 'both' || h.visitorCodeBy === relation;

@@ -76,7 +76,8 @@ export interface Visit {
   code: string;
   houseId: string;
   visitorName: string;
-  dui: string;
+  dui: string; // DUI o placa: al menos uno lleva dato
+  plate?: string; // las visitas anteriores no la tienen
   date: string; // YYYY-MM-DD
   reason: string;
   createdBy: string;
